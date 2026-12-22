@@ -11,23 +11,15 @@ final class EtaPresenter {
         return etaMinutes >= 0 && etaMinutes <= BusMonitorService.URGENT_THRESHOLD_MINUTES;
     }
 
-    static String buildCaption(
-            int locationNo,
-            int seatCount,
-            String fullFormat,
-            String locationOnlyFormat,
-            String seatsOnlyFormat
-    ) {
-        if (locationNo >= 0 && seatCount >= 0) {
-            return String.format(Locale.KOREA, fullFormat, locationNo, seatCount);
+    /** 아직 울리지 않은 가장 가까운 알림 시점(분). 남은 것이 도착 알림뿐이면 -1. */
+    static int nextThreshold(int etaMinutes, int[] thresholds) {
+        int next = -1;
+        for (int threshold : thresholds) {
+            if (threshold < etaMinutes && threshold > next) {
+                next = threshold;
+            }
         }
-        if (locationNo >= 0) {
-            return String.format(Locale.KOREA, locationOnlyFormat, locationNo);
-        }
-        if (seatCount >= 0) {
-            return String.format(Locale.KOREA, seatsOnlyFormat, seatCount);
-        }
-        return "";
+        return next;
     }
 
     static String buildStationLine(String stationName, String format) {
