@@ -64,8 +64,11 @@ public final class BusArrivalNotifier {
                 .setDefaults(NotificationCompat.DEFAULT_ALL)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setDeleteIntent(ackPendingIntent())
+                .addAction(0, "확인", ackPendingIntent())
                 .addAction(0, "추적 중지", stopPi);
 
+        ArrivalAlarm.start(context, title);
         NotificationManager nm = context.getSystemService(NotificationManager.class);
         if (nm == null) {
             return;
@@ -92,13 +95,24 @@ public final class BusArrivalNotifier {
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setDefaults(NotificationCompat.DEFAULT_ALL)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setDeleteIntent(ackPendingIntent())
+                .addAction(0, "확인", ackPendingIntent());
 
+        ArrivalAlarm.start(context, title);
         NotificationManager nm = context.getSystemService(NotificationManager.class);
         if (nm == null) {
             return;
         }
         nm.notify(ARRIVAL_NOTIFICATION_ID, builder.build());
+    }
+
+    private PendingIntent ackPendingIntent() {
+        Intent ackIntent = new Intent(context, BusArrivalActionReceiver.class);
+        ackIntent.setAction(BusArrivalActionReceiver.ACTION_ACK);
+        return PendingIntent.getBroadcast(
+                context, 2, ackIntent,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     public static void cancelThresholdNotifications(Context context) {

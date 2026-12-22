@@ -18,6 +18,8 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -49,13 +51,19 @@ public class MainActivity extends AppCompatActivity {
     private static final long LAST_UPDATED_TICK_MS = TimeUnit.SECONDS.toMillis(30);
 
     private View pulseDot;
-    private TextView monitoringLabel;
+    private View monitoringBadge;
     private TextView idleText;
-    private View heroNumberRow;
+    private View heroContent;
     private TextView heroNumberText;
     private TextView heroUnitText;
-    private TextView heroCaptionText;
+    private TextView locationValueText;
+    private TextView seatValueText;
+    private View stationRow;
     private TextView stationNameText;
+    private TextView[] thresholdChips;
+    private View alarmPanel;
+    private TextView alarmTitleText;
+    private View controlsPanel;
     private TextView lastUpdatedText;
     private RadioGroup vehicleRadioGroup;
     private Button startButton;
@@ -89,6 +97,10 @@ public class MainActivity extends AppCompatActivity {
     private final BroadcastReceiver statusReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            if (ArrivalAlarm.ACTION_ALARM_CHANGED.equals(intent.getAction())) {
+                updateMonitoringUi();
+                return;
+            }
             String status = intent.getStringExtra(BusMonitorService.EXTRA_STATUS);
             int etaMinutes = intent.getIntExtra(BusMonitorService.EXTRA_ETA_MINUTES, -1);
             int locationNo = intent.getIntExtra(BusMonitorService.EXTRA_LOCATION_NO, -1);
@@ -99,7 +111,12 @@ public class MainActivity extends AppCompatActivity {
                 lastFetchSuccessAtMillis = updatedAt;
                 updateLastUpdatedText();
             }
-            renderEta(etaMinutes, locationNo, seatCount, stationName, status);
+            boolean failedPollWhileMonitoring = updatedAt <= 0
+                    && lastDisplayedEta != null
+                    && BusMonitorService.isMonitoringActive(MainActivity.this);
+            if (!failedPollWhileMonitoring) {
+                renderEta(etaMinutes, locationNo, seatCount, stationName, status);
+            }
             updateMonitoringUi();
         }
     };
@@ -116,17 +133,32 @@ public class MainActivity extends AppCompatActivity {
         });
 
         pulseDot = findViewById(R.id.pulseDot);
-        monitoringLabel = findViewById(R.id.monitoringLabel);
+        monitoringBadge = findViewById(R.id.monitoringBadge);
         idleText = findViewById(R.id.idleText);
-        heroNumberRow = findViewById(R.id.heroNumberRow);
+        heroContent = findViewById(R.id.heroContent);
         heroNumberText = findViewById(R.id.heroNumberText);
         heroUnitText = findViewById(R.id.heroUnitText);
-        heroCaptionText = findViewById(R.id.heroCaptionText);
+        locationValueText = findViewById(R.id.locationValueText);
+        seatValueText = findViewById(R.id.seatValueText);
+        stationRow = findViewById(R.id.stationRow);
         stationNameText = findViewById(R.id.stationNameText);
+        alarmPanel = findViewById(R.id.alarmPanel);
+        alarmTitleText = findViewById(R.id.alarmTitleText);
+        controlsPanel = findViewById(R.id.controlsPanel);
         lastUpdatedText = findViewById(R.id.lastUpdatedText);
         vehicleRadioGroup = findViewById(R.id.vehicleRadioGroup);
         startButton = findViewById(R.id.startButton);
         stopButton = findViewById(R.id.stopButton);
+
+        ViewGroup thresholdRow = findViewById(R.id.thresholdRow);
+        thresholdChips = new TextView[BusMonitorService.THRESHOLDS.length];
+        for (int i = 0; i < thresholdChips.length; i++) {
+            TextView chip = (TextView) getLayoutInflater()
+                    .inflate(R.layout.item_threshold_chip, thresholdRow, false);
+            chip.setText(getString(R.string.monitor_threshold_chip, BusMonitorService.THRESHOLDS[i]));
+            thresholdRow.addView(chip);
+            thresholdChips[i] = chip;
+        }
 
         int selectedVehicle = BusMonitorService.getSelectedVehicle(this);
         vehicleRadioGroup.check(selectedVehicle == BusMonitorService.VEHICLE_SECOND
@@ -145,6 +177,11 @@ public class MainActivity extends AppCompatActivity {
         });
         startButton.setOnClickListener(view -> requestNotificationPermissionOrStart());
         stopButton.setOnClickListener(view -> stopMonitoring());
+        findViewById(R.id.ackButton).setOnClickListener(view -> {
+            ArrivalAlarm.acknowledge(this);
+            BusArrivalNotifier.cancelAll(this);
+            updateMonitoringUi();
+        });
         updateMonitoringUi();
     }
 
@@ -153,6 +190,7 @@ public class MainActivity extends AppCompatActivity {
         super.onStart();
         isStarted = true;
         IntentFilter filter = new IntentFilter(BusMonitorService.ACTION_STATUS);
+        filter.addAction(ArrivalAlarm.ACTION_ALARM_CHANGED);
         ContextCompat.registerReceiver(this, statusReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
         updateMonitoringUi();
         updateLastUpdatedText();
@@ -241,7 +279,7 @@ public class MainActivity extends AppCompatActivity {
             } catch (IOException exception) {
                 Log.e(TAG, "모니터링 시작 전 도착 정보 조회 실패", exception);
                 runOnUiThread(() -> failToStart(
-                        getString(R.string.monitor_fetch_failed, exception.getMessage())));
+                        getString(R.string.monitor_fetch_failed)));
             }
         });
     }
@@ -315,7 +353,7 @@ public class MainActivity extends AppCompatActivity {
                     if (!isStarted || BusMonitorService.isMonitoringActive(this)) {
                         return;
                     }
-                    showIdle(getString(R.string.monitor_fetch_failed, exception.getMessage()));
+                    showIdle(getString(R.string.monitor_fetch_failed));
                     retryHandler.postDelayed(this::refreshArrivalPreview, PREVIEW_RETRY_DELAY_MS);
                 });
             }
@@ -347,7 +385,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         idleText.setVisibility(View.GONE);
-        heroNumberRow.setVisibility(View.VISIBLE);
+        heroContent.setVisibility(View.VISIBLE);
         if (lastDisplayedEta == null || lastDisplayedEta != etaMinutes) {
             animateHeroNumberChange(String.valueOf(etaMinutes));
             lastDisplayedEta = etaMinutes;
@@ -358,28 +396,25 @@ public class MainActivity extends AppCompatActivity {
         heroNumberText.setTextColor(color);
         heroUnitText.setTextColor(color);
 
-        String caption = buildCaption(locationNo, seatCount);
-        if (caption.isEmpty()) {
-            heroCaptionText.setVisibility(View.GONE);
-        } else {
-            heroCaptionText.setVisibility(View.VISIBLE);
-            heroCaptionText.setText(caption);
-        }
+        locationValueText.setText(locationNo >= 0
+                ? getString(R.string.monitor_location_value, locationNo)
+                : getString(R.string.monitor_value_unknown));
+        seatValueText.setText(seatCount >= 0
+                ? getString(R.string.monitor_seat_value, seatCount)
+                : getString(R.string.monitor_value_unknown));
 
         String stationLine = buildStationLine(stationName);
-        if (stationLine.isEmpty()) {
-            stationNameText.setVisibility(View.GONE);
-        } else {
-            stationNameText.setVisibility(View.VISIBLE);
-            stationNameText.setText(stationLine);
+        stationRow.setVisibility(stationLine.isEmpty() ? View.GONE : View.VISIBLE);
+        stationNameText.setText(stationLine);
+
+        for (int i = 0; i < thresholdChips.length; i++) {
+            thresholdChips[i].setActivated(etaMinutes <= BusMonitorService.THRESHOLDS[i]);
         }
     }
 
     private void showIdle(String message) {
         heroNumberText.animate().cancel();
-        heroNumberRow.setVisibility(View.GONE);
-        heroCaptionText.setVisibility(View.GONE);
-        stationNameText.setVisibility(View.GONE);
+        heroContent.setVisibility(View.GONE);
         idleText.setVisibility(View.VISIBLE);
         idleText.setText(message);
         lastDisplayedEta = null;
@@ -396,13 +431,6 @@ public class MainActivity extends AppCompatActivity {
                     heroNumberText.animate().alpha(1f).setDuration(HERO_NUMBER_FADE_MS).start();
                 })
                 .start();
-    }
-
-    private String buildCaption(int locationNo, int seatCount) {
-        return EtaPresenter.buildCaption(locationNo, seatCount,
-                getString(R.string.monitor_caption_full),
-                getString(R.string.monitor_caption_location_only),
-                getString(R.string.monitor_caption_seats_only));
     }
 
     private String buildStationLine(String stationName) {
@@ -427,16 +455,29 @@ public class MainActivity extends AppCompatActivity {
         startButton.setAlpha(1f);
         startButton.setVisibility(monitoring ? View.GONE : View.VISIBLE);
         stopButton.setVisibility(monitoring ? View.VISIBLE : View.GONE);
-        monitoringLabel.setVisibility(monitoring ? View.VISIBLE : View.GONE);
+        monitoringBadge.setVisibility(monitoring ? View.VISIBLE : View.GONE);
         if (monitoring) {
             startPulseAnimation();
         } else {
             stopPulseAnimation();
         }
+
+        String alarmTitle = ArrivalAlarm.pendingTitle();
+        boolean alarmPending = alarmTitle != null;
+        alarmPanel.setVisibility(alarmPending ? View.VISIBLE : View.GONE);
+        controlsPanel.setVisibility(alarmPending ? View.GONE : View.VISIBLE);
+        if (alarmPending) {
+            alarmTitleText.setText(alarmTitle);
+        }
+
+        if (monitoring || alarmPending) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
     }
 
     private void startPulseAnimation() {
-        pulseDot.setVisibility(View.VISIBLE);
         if (pulseAnimator != null) {
             return;
         }
@@ -453,6 +494,5 @@ public class MainActivity extends AppCompatActivity {
             pulseAnimator = null;
         }
         pulseDot.setAlpha(1f);
-        pulseDot.setVisibility(View.GONE);
     }
 }

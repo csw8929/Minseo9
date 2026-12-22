@@ -124,6 +124,7 @@ public class BusMonitorService extends Service {
     public static void stop(Context context) {
         setMonitoringActive(context, false);
         resetNotificationState(context);
+        ArrivalAlarm.acknowledge(context);
         BusArrivalNotifier.cancelAll(context);
         context.stopService(new Intent(context, BusMonitorService.class));
     }
@@ -169,6 +170,7 @@ public class BusMonitorService extends Service {
                 .edit()
                 .putBoolean(KEY_SWITCH_PENDING, true)
                 .apply();
+        ArrivalAlarm.acknowledge(context);
         BusArrivalNotifier.cancelThresholdNotifications(context);
         refreshNow(context);
     }
