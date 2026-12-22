@@ -28,6 +28,23 @@ public class EtaPresenterTest {
     }
 
     @Test
+    public void nextThreshold_picksLargestThresholdBelowEta() {
+        assertEquals(15, EtaPresenter.nextThreshold(20, BusMonitorService.THRESHOLDS));
+        assertEquals(5, EtaPresenter.nextThreshold(8, BusMonitorService.THRESHOLDS));
+    }
+
+    @Test
+    public void nextThreshold_etaExactlyOnThreshold_skipsIt() {
+        assertEquals(3, EtaPresenter.nextThreshold(5, BusMonitorService.THRESHOLDS));
+    }
+
+    @Test
+    public void nextThreshold_noneLeft_returnsMinusOne() {
+        assertEquals(-1, EtaPresenter.nextThreshold(1, BusMonitorService.THRESHOLDS));
+        assertEquals(-1, EtaPresenter.nextThreshold(0, BusMonitorService.THRESHOLDS));
+    }
+
+    @Test
     public void buildStationLine_knownStationName_formatsLine() {
         String line = EtaPresenter.buildStationLine("동천동현대홈타운2차아파트", STATION_LINE);
         assertEquals("현재 위치 · 동천동현대홈타운2차아파트", line);

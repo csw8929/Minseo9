@@ -18,7 +18,6 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.RadioGroup;
@@ -46,23 +45,27 @@ public class MainActivity extends AppCompatActivity {
     private static final int PULSE_CYCLE_MS = 800;
     private static final float PULSE_MIN_ALPHA = 0.3f;
     private static final float DISABLED_BUTTON_ALPHA = 0.5f;
+    private static final float STALE_NUMBER_ALPHA = 0.4f;
+    private static final int ALARM_PANEL_FADE_MS = 150;
     private static final long PREVIEW_RETRY_DELAY_MS = TimeUnit.SECONDS.toMillis(15);
     private static final long PREVIEW_REFRESH_INTERVAL_MS = TimeUnit.SECONDS.toMillis(20);
-    private static final long LAST_UPDATED_TICK_MS = TimeUnit.SECONDS.toMillis(30);
+    private static final long LAST_UPDATED_TICK_MS = TimeUnit.SECONDS.toMillis(10);
 
     private View pulseDot;
     private View monitoringBadge;
     private TextView idleText;
     private View heroContent;
+    private View heroNumberRow;
     private TextView heroNumberText;
     private TextView heroUnitText;
     private TextView locationValueText;
     private TextView seatValueText;
     private View stationRow;
     private TextView stationNameText;
-    private TextView[] thresholdChips;
+    private TextView nextAlarmText;
     private View alarmPanel;
     private TextView alarmTitleText;
+    private View alarmStopButton;
     private View controlsPanel;
     private TextView lastUpdatedText;
     private RadioGroup vehicleRadioGroup;
@@ -111,11 +114,18 @@ public class MainActivity extends AppCompatActivity {
                 lastFetchSuccessAtMillis = updatedAt;
                 updateLastUpdatedText();
             }
-            boolean failedPollWhileMonitoring = updatedAt <= 0
-                    && lastDisplayedEta != null
-                    && BusMonitorService.isMonitoringActive(MainActivity.this);
-            if (!failedPollWhileMonitoring) {
-                renderEta(etaMinutes, locationNo, seatCount, stationName, status);
+            if (intent.getBooleanExtra(BusMonitorService.EXTRA_FINISHED, false)) {
+                if (ArrivalAlarm.pendingTitle() == null) {
+                    Toast.makeText(MainActivity.this, status, Toast.LENGTH_LONG).show();
+                }
+                updateMonitoringUi();
+                refreshArrivalPreview(false);
+                return;
+            }
+            boolean failedPoll = updatedAt <= 0;
+            if (!failedPoll || lastDisplayedEta == null) {
+                renderEta(etaMinutes, locationNo, seatCount, stationName,
+                        failedPoll ? getString(R.string.monitor_fetch_failed) : status);
             }
             updateMonitoringUi();
         }
@@ -136,6 +146,7 @@ public class MainActivity extends AppCompatActivity {
         monitoringBadge = findViewById(R.id.monitoringBadge);
         idleText = findViewById(R.id.idleText);
         heroContent = findViewById(R.id.heroContent);
+        heroNumberRow = findViewById(R.id.heroNumberRow);
         heroNumberText = findViewById(R.id.heroNumberText);
         heroUnitText = findViewById(R.id.heroUnitText);
         locationValueText = findViewById(R.id.locationValueText);
@@ -144,21 +155,13 @@ public class MainActivity extends AppCompatActivity {
         stationNameText = findViewById(R.id.stationNameText);
         alarmPanel = findViewById(R.id.alarmPanel);
         alarmTitleText = findViewById(R.id.alarmTitleText);
+        alarmStopButton = findViewById(R.id.alarmStopButton);
+        nextAlarmText = findViewById(R.id.nextAlarmText);
         controlsPanel = findViewById(R.id.controlsPanel);
         lastUpdatedText = findViewById(R.id.lastUpdatedText);
         vehicleRadioGroup = findViewById(R.id.vehicleRadioGroup);
         startButton = findViewById(R.id.startButton);
         stopButton = findViewById(R.id.stopButton);
-
-        ViewGroup thresholdRow = findViewById(R.id.thresholdRow);
-        thresholdChips = new TextView[BusMonitorService.THRESHOLDS.length];
-        for (int i = 0; i < thresholdChips.length; i++) {
-            TextView chip = (TextView) getLayoutInflater()
-                    .inflate(R.layout.item_threshold_chip, thresholdRow, false);
-            chip.setText(getString(R.string.monitor_threshold_chip, BusMonitorService.THRESHOLDS[i]));
-            thresholdRow.addView(chip);
-            thresholdChips[i] = chip;
-        }
 
         int selectedVehicle = BusMonitorService.getSelectedVehicle(this);
         vehicleRadioGroup.check(selectedVehicle == BusMonitorService.VEHICLE_SECOND
@@ -177,6 +180,7 @@ public class MainActivity extends AppCompatActivity {
         });
         startButton.setOnClickListener(view -> requestNotificationPermissionOrStart());
         stopButton.setOnClickListener(view -> stopMonitoring());
+        alarmStopButton.setOnClickListener(view -> stopMonitoring());
         findViewById(R.id.ackButton).setOnClickListener(view -> {
             ArrivalAlarm.acknowledge(this);
             BusArrivalNotifier.cancelAll(this);
@@ -266,7 +270,7 @@ public class MainActivity extends AppCompatActivity {
     private void validateAndStartMonitoring() {
         startButton.setEnabled(false);
         startButton.setAlpha(DISABLED_BUTTON_ALPHA);
-        showIdle(getString(R.string.monitor_loading));
+        showIdleIfEmpty(getString(R.string.monitor_loading));
         executorService.execute(() -> {
             try {
                 SelectedArrival selectedArrival = fetchSelectedVehicleArrival();
@@ -287,7 +291,7 @@ public class MainActivity extends AppCompatActivity {
     private void failToStart(String message) {
         startButton.setEnabled(true);
         startButton.setAlpha(1f);
-        showIdle(message);
+        showIdleIfEmpty(message);
         if (isFinishing() || isDestroyed()) {
             return;
         }
@@ -304,15 +308,14 @@ public class MainActivity extends AppCompatActivity {
             failToStart(getString(R.string.monitor_start_failed_background));
             return;
         }
-        showIdle(getString(R.string.monitor_loading));
+        showIdleIfEmpty(getString(R.string.monitor_loading));
         updateMonitoringUi();
-        Toast.makeText(this, R.string.monitor_started, Toast.LENGTH_SHORT).show();
     }
 
     private void stopMonitoring() {
         BusMonitorService.stop(this);
-        showIdle(getString(R.string.monitor_stopped));
         updateMonitoringUi();
+        refreshArrivalPreview(false);
     }
 
     private void refreshArrivalPreview() {
@@ -326,7 +329,7 @@ public class MainActivity extends AppCompatActivity {
         previewFetchInFlight = true;
         retryHandler.removeCallbacksAndMessages(null);
         if (showLoading) {
-            showIdle(getString(R.string.monitor_loading));
+            showIdleIfEmpty(getString(R.string.monitor_loading));
         }
         executorService.execute(() -> {
             try {
@@ -353,7 +356,7 @@ public class MainActivity extends AppCompatActivity {
                     if (!isStarted || BusMonitorService.isMonitoringActive(this)) {
                         return;
                     }
-                    showIdle(getString(R.string.monitor_fetch_failed));
+                    showIdleIfEmpty(getString(R.string.monitor_fetch_failed));
                     retryHandler.postDelayed(this::refreshArrivalPreview, PREVIEW_RETRY_DELAY_MS);
                 });
             }
@@ -389,6 +392,7 @@ public class MainActivity extends AppCompatActivity {
         if (lastDisplayedEta == null || lastDisplayedEta != etaMinutes) {
             animateHeroNumberChange(String.valueOf(etaMinutes));
             lastDisplayedEta = etaMinutes;
+            heroNumberRow.setContentDescription(getString(R.string.monitor_eta_description, etaMinutes));
         }
 
         int colorRes = EtaPresenter.isUrgent(etaMinutes) ? R.color.warn : R.color.accent;
@@ -407,8 +411,15 @@ public class MainActivity extends AppCompatActivity {
         stationRow.setVisibility(stationLine.isEmpty() ? View.GONE : View.VISIBLE);
         stationNameText.setText(stationLine);
 
-        for (int i = 0; i < thresholdChips.length; i++) {
-            thresholdChips[i].setActivated(etaMinutes <= BusMonitorService.THRESHOLDS[i]);
+        int nextThreshold = EtaPresenter.nextThreshold(etaMinutes, BusMonitorService.THRESHOLDS);
+        nextAlarmText.setText(nextThreshold > 0
+                ? getString(R.string.monitor_next_alarm, nextThreshold)
+                : getString(R.string.monitor_next_alarm_arrival));
+    }
+
+    private void showIdleIfEmpty(String message) {
+        if (lastDisplayedEta == null) {
+            showIdle(message);
         }
     }
 
@@ -444,6 +455,9 @@ public class MainActivity extends AppCompatActivity {
         }
         long elapsedMinutes = TimeUnit.MILLISECONDS.toMinutes(
                 System.currentTimeMillis() - lastFetchSuccessAtMillis);
+        boolean stale = elapsedMinutes >= 1;
+        lastUpdatedText.setTextColor(ContextCompat.getColor(this, stale ? R.color.warn : R.color.text_muted));
+        heroNumberRow.setAlpha(stale ? STALE_NUMBER_ALPHA : 1f);
         lastUpdatedText.setText(elapsedMinutes < 1
                 ? getString(R.string.monitor_last_updated_just_now)
                 : getString(R.string.monitor_last_updated_minutes_ago, elapsedMinutes));
@@ -464,10 +478,19 @@ public class MainActivity extends AppCompatActivity {
 
         String alarmTitle = ArrivalAlarm.pendingTitle();
         boolean alarmPending = alarmTitle != null;
-        alarmPanel.setVisibility(alarmPending ? View.VISIBLE : View.GONE);
-        controlsPanel.setVisibility(alarmPending ? View.GONE : View.VISIBLE);
+        nextAlarmText.setVisibility(monitoring ? View.VISIBLE : View.GONE);
+        controlsPanel.setVisibility(alarmPending ? View.INVISIBLE : View.VISIBLE);
         if (alarmPending) {
             alarmTitleText.setText(alarmTitle);
+            alarmStopButton.setVisibility(monitoring ? View.VISIBLE : View.GONE);
+            if (alarmPanel.getVisibility() != View.VISIBLE) {
+                alarmPanel.setAlpha(0f);
+                alarmPanel.setVisibility(View.VISIBLE);
+                alarmPanel.animate().alpha(1f).setDuration(ALARM_PANEL_FADE_MS).start();
+            }
+        } else {
+            alarmPanel.animate().cancel();
+            alarmPanel.setVisibility(View.GONE);
         }
 
         if (monitoring || alarmPending) {

@@ -1,416 +1,466 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:layout_height="match_parent">
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/screen_padding_horizontal"
         android:paddingTop="24dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="24dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_route_badge"
-                android:includeFontPadding="false"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="6dp"
-                android:text="@string/monitor_route_number"
-                android:textColor="@color/on_accent"
-                android:textSize="15sp"
-                app:fontFamily="@font/pretendard_extrabold" />
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:singleLine="true"
-                android:text="@string/monitor_route_direction"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="17sp"
-                app:fontFamily="@font/pretendard_bold" />
-
-            <LinearLayout
-                android:id="@+id/monitoringBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_pill_soft"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="6dp"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <View
-                    android:id="@+id/pulseDot"
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/pulse_dot" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:text="@string/monitor_watching_label"
-                    android:textColor="@color/accent"
-                    android:textSize="12sp"
-                    app:fontFamily="@font/pretendard_bold" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:text="@string/monitor_station"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="14sp"
-            app:fontFamily="@font/pretendard_medium" />
-
-        <LinearLayout
+        <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingVertical="32dp">
-
-            <TextView
-                android:id="@+id/idleText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:lineSpacingExtra="6dp"
-                android:text="@string/monitor_idle"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="16sp"
-                app:fontFamily="@font/pretendard_medium" />
+            android:fillViewport="true">
 
             <LinearLayout
-                android:id="@+id/heroContent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:letterSpacing="0.02"
-                    android:text="@string/monitor_eta_label"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="13sp"
-                    app:fontFamily="@font/pretendard_bold" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/heroNumberText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:includeFontPadding="false"
-                        android:textColor="@color/accent"
-                        android:textSize="96sp"
-                        app:fontFamily="@font/pretendard_extrabold"
-                        tools:text="8" />
-
-                    <TextView
-                        android:id="@+id/heroUnitText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:includeFontPadding="false"
-                        android:text="@string/monitor_eta_unit"
-                        android:textColor="@color/accent"
-                        android:textSize="28sp"
-                        app:fontFamily="@font/pretendard_bold" />
-                </LinearLayout>
+                android:orientation="vertical">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:background="@drawable/bg_card"
-                    android:orientation="vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_route_badge"
+                        android:includeFontPadding="false"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="4dp"
+                        android:text="@string/monitor_route_number"
+                        android:textColor="@color/on_accent"
+                        android:textSize="15sp"
+                        app:fontFamily="@font/pretendard_extrabold" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:text="@string/monitor_route_direction"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textSize="17sp"
+                        app:fontFamily="@font/pretendard_bold" />
 
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:id="@+id/monitoringBadge"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical"
-                            android:paddingVertical="16dp">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/monitor_location_label"
-                                android:textColor="?android:attr/textColorSecondary"
-                                android:textSize="12sp"
-                                app:fontFamily="@font/pretendard_medium" />
-
-                            <TextView
-                                android:id="@+id/locationValueText"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:textColor="?android:attr/textColorPrimary"
-                                android:textSize="22sp"
-                                app:fontFamily="@font/pretendard_bold"
-                                tools:text="20개" />
-                        </LinearLayout>
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_pill_soft"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="4dp"
+                        android:visibility="gone"
+                        tools:visibility="visible">
 
                         <View
-                            android:layout_width="1dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginVertical="16dp"
-                            android:background="@color/border" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical"
-                            android:paddingVertical="16dp">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/monitor_seat_label"
-                                android:textColor="?android:attr/textColorSecondary"
-                                android:textSize="12sp"
-                                app:fontFamily="@font/pretendard_medium" />
-
-                            <TextView
-                                android:id="@+id/seatValueText"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:textColor="?android:attr/textColorPrimary"
-                                android:textSize="22sp"
-                                app:fontFamily="@font/pretendard_bold"
-                                tools:text="12석" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/stationRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:background="@color/border" />
+                            android:id="@+id/pulseDot"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:layout_marginEnd="4dp"
+                            android:background="@drawable/pulse_dot"
+                            android:importantForAccessibility="no" />
 
                         <TextView
-                            android:id="@+id/stationNameText"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="14dp"
-                            android:textColor="?android:attr/textColorSecondary"
-                            android:textSize="14sp"
-                            app:fontFamily="@font/pretendard_medium"
-                            tools:text="현재 위치 · 동천동현대홈타운2차아파트" />
+                            android:includeFontPadding="false"
+                            android:text="@string/monitor_watching_label"
+                            android:textColor="@color/accent"
+                            android:textSize="13sp"
+                            app:fontFamily="@font/pretendard_bold" />
                     </LinearLayout>
                 </LinearLayout>
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:text="@string/monitor_threshold_label"
+                    android:layout_marginTop="8dp"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="@string/monitor_station"
                     android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp"
+                    android:textSize="15sp"
                     app:fontFamily="@font/pretendard_medium" />
 
                 <LinearLayout
-                    android:id="@+id/thresholdRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingVertical="24dp">
+
+                    <TextView
+                        android:id="@+id/idleText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:lineSpacingExtra="4dp"
+                        android:text="@string/monitor_idle"
+                        android:textColor="?android:attr/textColorSecondary"
+                        android:textSize="16sp"
+                        app:fontFamily="@font/pretendard_medium" />
+
+                    <LinearLayout
+                        android:id="@+id/heroContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:importantForAccessibility="no"
+                            android:letterSpacing="0.02"
+                            android:text="@string/monitor_eta_label"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="13sp"
+                            app:fontFamily="@font/pretendard_bold" />
+
+                        <LinearLayout
+                            android:id="@+id/heroNumberRow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:accessibilityLiveRegion="polite"
+                            android:focusable="true"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/heroNumberText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:textColor="@color/accent"
+                                android:textSize="96sp"
+                                app:fontFamily="@font/pretendard_extrabold"
+                                tools:text="8" />
+
+                            <TextView
+                                android:id="@+id/heroUnitText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:includeFontPadding="false"
+                                android:text="@string/monitor_eta_unit"
+                                android:textColor="@color/accent"
+                                android:textSize="28sp"
+                                app:fontFamily="@font/pretendard_bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="24dp"
+                            android:background="@drawable/bg_card"
+                            android:orientation="vertical">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal">
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center_horizontal"
+                                    android:orientation="vertical"
+                                    android:paddingVertical="16dp">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/monitor_location_label"
+                                        android:textColor="?android:attr/textColorSecondary"
+                                        android:textSize="13sp"
+                                        app:fontFamily="@font/pretendard_medium" />
+
+                                    <TextView
+                                        android:id="@+id/locationValueText"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="4dp"
+                                        android:textColor="?android:attr/textColorPrimary"
+                                        android:textSize="22sp"
+                                        app:fontFamily="@font/pretendard_bold"
+                                        tools:text="20개" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginVertical="16dp"
+                                    android:background="@color/border" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center_horizontal"
+                                    android:orientation="vertical"
+                                    android:paddingVertical="16dp">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/monitor_seat_label"
+                                        android:textColor="?android:attr/textColorSecondary"
+                                        android:textSize="13sp"
+                                        app:fontFamily="@font/pretendard_medium" />
+
+                                    <TextView
+                                        android:id="@+id/seatValueText"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="4dp"
+                                        android:textColor="?android:attr/textColorPrimary"
+                                        android:textSize="22sp"
+                                        app:fontFamily="@font/pretendard_bold"
+                                        tools:text="12석" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/stationRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical">
+
+                                <View
+                                    android:layout_width="match_parent"
+                                    android:layout_height="1dp"
+                                    android:background="@color/border" />
+
+                                <TextView
+                                    android:id="@+id/stationNameText"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:gravity="center"
+                                    android:maxLines="1"
+                                    android:padding="16dp"
+                                    android:textColor="?android:attr/textColorSecondary"
+                                    android:textSize="15sp"
+                                    app:fontFamily="@font/pretendard_medium"
+                                    tools:text="현재 위치 · 동천동현대홈타운2차아파트" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/nextAlarmText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="13sp"
+                            android:visibility="gone"
+                            app:fontFamily="@font/pretendard_bold"
+                            tools:text="다음 알림 · 5분 전"
+                            tools:visibility="visible" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/lastUpdatedText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:gravity="center"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textSize="13sp"
+                    app:fontFamily="@font/pretendard_medium"
+                    tools:text="마지막 갱신: 방금 전" />
+            </LinearLayout>
+        </ScrollView>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/controlsPanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:orientation="vertical">
+
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal" />
+                    android:layout_marginStart="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/vehicle_section_label"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textSize="13sp"
+                    app:fontFamily="@font/pretendard_medium" />
+
+                <RadioGroup
+                    android:id="@+id/vehicleRadioGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/bg_segmented"
+                    android:checkedButton="@id/firstVehicleRadio"
+                    android:orientation="horizontal"
+                    android:padding="4dp">
+
+                    <RadioButton
+                        android:id="@+id/firstVehicleRadio"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/selector_segment_background"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:minHeight="48dp"
+                        android:text="@string/first_vehicle_alarm"
+                        android:textColor="@color/selector_segment_text"
+                        android:textSize="15sp"
+                        app:fontFamily="@font/pretendard_bold" />
+
+                    <RadioButton
+                        android:id="@+id/secondVehicleRadio"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/selector_segment_background"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:minHeight="48dp"
+                        android:text="@string/second_vehicle_alarm"
+                        android:textColor="@color/selector_segment_text"
+                        android:textSize="15sp"
+                        app:fontFamily="@font/pretendard_bold" />
+                </RadioGroup>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/startButton"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="56dp"
+                    android:text="@string/start_monitoring"
+                    android:textColor="@color/on_accent"
+                    android:textSize="16sp"
+                    app:backgroundTint="@color/accent"
+                    app:cornerRadius="16dp"
+                    app:fontFamily="@font/pretendard_bold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/stopButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="56dp"
+                    android:text="@string/stop_monitoring"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="16sp"
+                    android:visibility="gone"
+                    app:cornerRadius="16dp"
+                    app:fontFamily="@font/pretendard_bold"
+                    app:strokeColor="@color/border"
+                    app:strokeWidth="1.5dp" />
             </LinearLayout>
-        </LinearLayout>
 
-        <TextView
-            android:id="@+id/lastUpdatedText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:gravity="center"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="12sp"
-            app:fontFamily="@font/pretendard_medium"
-            tools:text="마지막 갱신: 방금 전" />
-
-        <LinearLayout
-            android:id="@+id/alarmPanel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_alarm_panel"
-            android:orientation="vertical"
-            android:padding="20dp"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/alarmTitleText"
+            <LinearLayout
+                android:id="@+id/alarmPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="20sp"
-                app:fontFamily="@font/pretendard_bold"
-                tools:text="6900번 5분 전입니다" />
+                android:layout_gravity="bottom"
+                android:background="@drawable/bg_alarm_panel"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/alarm_body"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="14sp"
-                app:fontFamily="@font/pretendard_medium" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ackButton"
-                style="@style/Widget.Material3.Button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minHeight="64dp"
-                android:text="@string/alarm_acknowledge"
-                android:textColor="@color/on_accent"
-                android:textSize="18sp"
-                app:backgroundTint="@color/warn"
-                app:cornerRadius="16dp"
-                app:fontFamily="@font/pretendard_bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/controlsPanel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginBottom="8dp"
-                android:text="@string/vehicle_section_label"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="12sp"
-                app:fontFamily="@font/pretendard_medium" />
-
-            <RadioGroup
-                android:id="@+id/vehicleRadioGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="@drawable/bg_segmented"
-                android:checkedButton="@id/firstVehicleRadio"
-                android:orientation="horizontal"
-                android:padding="4dp">
-
-                <RadioButton
-                    android:id="@+id/firstVehicleRadio"
-                    android:layout_width="0dp"
+                <TextView
+                    android:id="@+id/alarmTitleText"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:background="@drawable/selector_segment_background"
-                    android:button="@null"
-                    android:gravity="center"
-                    android:minHeight="44dp"
-                    android:text="@string/first_vehicle_alarm"
-                    android:textColor="@color/selector_segment_text"
-                    android:textSize="15sp"
-                    app:fontFamily="@font/pretendard_bold" />
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="20sp"
+                    app:fontFamily="@font/pretendard_bold"
+                    tools:text="6900번 5분 전입니다" />
 
-                <RadioButton
-                    android:id="@+id/secondVehicleRadio"
-                    android:layout_width="0dp"
+                <TextView
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:background="@drawable/selector_segment_background"
-                    android:button="@null"
-                    android:gravity="center"
-                    android:minHeight="44dp"
-                    android:text="@string/second_vehicle_alarm"
-                    android:textColor="@color/selector_segment_text"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/alarm_body"
+                    android:textColor="?android:attr/textColorSecondary"
                     android:textSize="15sp"
-                    app:fontFamily="@font/pretendard_bold" />
-            </RadioGroup>
+                    app:fontFamily="@font/pretendard_medium" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/startButton"
-                style="@style/Widget.Material3.Button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minHeight="56dp"
-                android:text="@string/start_monitoring"
-                android:textColor="@color/on_accent"
-                android:textSize="16sp"
-                app:backgroundTint="@color/accent"
-                app:cornerRadius="16dp"
-                app:fontFamily="@font/pretendard_bold" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/stopButton"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minHeight="56dp"
-                android:text="@string/stop_monitoring"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="16sp"
-                android:visibility="gone"
-                app:cornerRadius="16dp"
-                app:fontFamily="@font/pretendard_bold"
-                app:strokeColor="@color/border"
-                app:strokeWidth="1.5dp" />
-        </LinearLayout>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/alarmStopButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minHeight="56dp"
+                        android:paddingHorizontal="8dp"
+                        android:text="@string/alarm_stop_monitoring"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textSize="15sp"
+                        app:cornerRadius="16dp"
+                        app:fontFamily="@font/pretendard_bold"
+                        app:strokeColor="@color/warn"
+                        app:strokeWidth="1.5dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/ackButton"
+                        style="@style/Widget.Material3.Button"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="2"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minHeight="56dp"
+                        android:text="@string/alarm_acknowledge"
+                        android:textColor="@color/on_warn"
+                        android:textSize="18sp"
+                        app:backgroundTint="@color/warn"
+                        app:cornerRadius="16dp"
+                        app:fontFamily="@font/pretendard_bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
-</ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

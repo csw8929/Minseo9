@@ -37,13 +37,13 @@ public class BusMonitorService extends Service {
     public static final String EXTRA_SEAT_COUNT = "seat_count";
     public static final String EXTRA_STATION_NAME = "station_name";
     public static final String EXTRA_UPDATED_AT = "updated_at";
+    public static final String EXTRA_FINISHED = "finished";
     public static final String EXTRA_FORCE_REFRESH = "force_refresh";
     public static final int VEHICLE_FIRST = 1;
     public static final int VEHICLE_SECOND = 2;
     public static final int STATION_ID = 228000883;
     public static final int ROUTE_ID = 234000027;
 
-    private static final String STATION_LABEL = "동천동현대홈타운2차아파트(29116)";
     private static final String ROUTE_LABEL = "6900 잠실종합운동장 방향";
     private static final String CHANNEL_ID = "bus_monitor";
     private static final String PREFS_NAME = "bus_monitor";
@@ -394,37 +394,29 @@ public class BusMonitorService extends Service {
     }
 
     private String formatStatus(GbisArrivalClient.Arrival arrival, int effectiveVehicle) {
-        StringBuilder builder = new StringBuilder();
-        builder.append("알림 대상: ")
-                .append(vehicleLabel(effectiveVehicle))
-                .append("\n")
-                .append(formatVehicleLine(arrival, VEHICLE_FIRST, effectiveVehicle))
-                .append("\n\n")
-                .append(formatVehicleLine(arrival, VEHICLE_SECOND, effectiveVehicle));
-        return builder.toString();
+        int otherVehicle = effectiveVehicle == VEHICLE_SECOND ? VEHICLE_FIRST : VEHICLE_SECOND;
+        return vehicleLabel(effectiveVehicle) + " (알림 대상): " + formatVehicleDetail(arrival, effectiveVehicle)
+                + "\n"
+                + vehicleLabel(otherVehicle) + ": " + formatVehicleDetail(arrival, otherVehicle);
     }
 
-    private String formatVehicleLine(GbisArrivalClient.Arrival arrival, int vehicleIndex, int effectiveVehicle) {
+    private String formatVehicleDetail(GbisArrivalClient.Arrival arrival, int vehicleIndex) {
         int etaMinutes = arrival.predictTime(vehicleIndex);
         if (etaMinutes < 0) {
-            return linePrefix(vehicleIndex, effectiveVehicle) + vehicleLabel(vehicleIndex) + ": 정보 없음";
+            return "정보 없음";
         }
 
         StringBuilder builder = new StringBuilder();
-        builder.append(linePrefix(vehicleIndex, effectiveVehicle))
-                .append(vehicleLabel(vehicleIndex))
-                .append(": ")
-                .append(etaMinutes)
-                .append("분 전");
+        builder.append(etaMinutes).append("분 후 도착");
 
         int locationNo = arrival.locationNo(vehicleIndex);
         if (locationNo >= 0) {
             builder.append(" · ").append(locationNo).append("개 정류장 전");
         }
 
-        String stationName = arrival.stationName(vehicleIndex);
-        if (!stationName.isEmpty()) {
-            builder.append(" · 현재 ").append(stationName);
+        int remainSeatCount = arrival.remainSeatCount(vehicleIndex);
+        if (remainSeatCount >= 0) {
+            builder.append(" · 잔여좌석 ").append(remainSeatCount);
         }
         return builder.toString();
     }
@@ -492,31 +484,30 @@ public class BusMonitorService extends Service {
         setMonitoringActive(this, false);
         BusArrivalNotifier.cancelThresholdNotifications(this);
         resetNotificationState(this);
-        publishStatus(status);
+        publishStatus(status, -1, -1, -1, "", false, true);
         stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf();
     }
 
     private String formatNotificationBody(GbisArrivalClient.Arrival arrival, int vehicleIndex) {
-        String arrivalStationName = arrival.stationName(vehicleIndex);
-        String stationName = arrivalStationName.isEmpty() ? "현재 위치 확인 중" : arrivalStationName;
-        int remainSeatCount = arrival.remainSeatCount(vehicleIndex);
-        String seatCount = remainSeatCount >= 0
-                ? String.valueOf(remainSeatCount)
-                : "-";
+        StringBuilder builder = new StringBuilder();
         int locationNo = arrival.locationNo(vehicleIndex);
-        String locationText = locationNo >= 0
-                ? locationNo + " 정거장 전"
-                : "남은 정거장 확인 중";
-        return stationName + "(" + seatCount + ") - " + locationText;
+        if (locationNo >= 0) {
+            builder.append(locationNo).append("개 정류장 전");
+        }
+        int remainSeatCount = arrival.remainSeatCount(vehicleIndex);
+        if (remainSeatCount >= 0) {
+            builder.append(builder.length() > 0 ? " · " : "").append("잔여좌석 ").append(remainSeatCount);
+        }
+        String stationName = arrival.stationName(vehicleIndex);
+        if (!stationName.isEmpty()) {
+            builder.append(builder.length() > 0 ? " · " : "").append("현재 ").append(stationName);
+        }
+        return builder.toString();
     }
 
     private String vehicleLabel(int vehicleIndex) {
         return vehicleIndex == VEHICLE_SECOND ? "다음 차량" : "이번 차량";
-    }
-
-    private String linePrefix(int vehicleIndex, int selectedVehicle) {
-        return vehicleIndex == selectedVehicle ? "▶ " : "   ";
     }
 
     private void updateForegroundNotification(String status) {
@@ -528,9 +519,10 @@ public class BusMonitorService extends Service {
 
     private Notification buildStatusNotification(String status) {
         return new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_bus)
+                .setColor(ContextCompat.getColor(this, R.color.accent))
                 .setContentTitle(String.format(Locale.KOREA, "%s 감시 중", ROUTE_LABEL))
-                .setContentText(STATION_LABEL)
+                .setContentText(status)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(status))
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setOngoing(true)
@@ -557,11 +549,11 @@ public class BusMonitorService extends Service {
     }
 
     private void publishStatus(String status) {
-        publishStatus(status, -1, -1, -1, "", false);
+        publishStatus(status, -1, -1, -1, "", false, false);
     }
 
     private void publishSuccessStatus(String status, int etaMinutes, int locationNo, int seatCount, String stationName) {
-        publishStatus(status, etaMinutes, locationNo, seatCount, stationName, true);
+        publishStatus(status, etaMinutes, locationNo, seatCount, stationName, true, false);
     }
 
     private void publishStatus(
@@ -570,7 +562,8 @@ public class BusMonitorService extends Service {
             int locationNo,
             int seatCount,
             String stationName,
-            boolean success
+            boolean success,
+            boolean finished
     ) {
         Intent intent = new Intent(ACTION_STATUS);
         intent.setPackage(getPackageName());
@@ -579,6 +572,7 @@ public class BusMonitorService extends Service {
         intent.putExtra(EXTRA_LOCATION_NO, locationNo);
         intent.putExtra(EXTRA_SEAT_COUNT, seatCount);
         intent.putExtra(EXTRA_STATION_NAME, stationName);
+        intent.putExtra(EXTRA_FINISHED, finished);
         if (success) {
             intent.putExtra(EXTRA_UPDATED_AT, System.currentTimeMillis());
         }
