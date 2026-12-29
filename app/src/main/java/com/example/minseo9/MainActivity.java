@@ -35,6 +35,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import java.io.IOException;
+import java.util.Calendar;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -58,6 +59,7 @@ public class MainActivity extends AppCompatActivity {
     private View heroNumberRow;
     private TextView heroNumberText;
     private TextView heroUnitText;
+    private TextView arrivalTimeText;
     private TextView locationValueText;
     private TextView seatValueText;
     private View stationRow;
@@ -149,6 +151,7 @@ public class MainActivity extends AppCompatActivity {
         heroNumberRow = findViewById(R.id.heroNumberRow);
         heroNumberText = findViewById(R.id.heroNumberText);
         heroUnitText = findViewById(R.id.heroUnitText);
+        arrivalTimeText = findViewById(R.id.arrivalTimeText);
         locationValueText = findViewById(R.id.locationValueText);
         seatValueText = findViewById(R.id.seatValueText);
         stationRow = findViewById(R.id.stationRow);
@@ -180,6 +183,9 @@ public class MainActivity extends AppCompatActivity {
         });
         startButton.setOnClickListener(view -> requestNotificationPermissionOrStart());
         stopButton.setOnClickListener(view -> stopMonitoring());
+        findViewById(R.id.historyButton).setOnClickListener(
+                view -> startActivity(new Intent(this, HistoryActivity.class)));
+        ArrivalRecordSchedule.schedule(this);
         alarmStopButton.setOnClickListener(view -> stopMonitoring());
         findViewById(R.id.ackButton).setOnClickListener(view -> {
             ArrivalAlarm.acknowledge(this);
@@ -399,6 +405,14 @@ public class MainActivity extends AppCompatActivity {
         int color = ContextCompat.getColor(this, colorRes);
         heroNumberText.setTextColor(color);
         heroUnitText.setTextColor(color);
+
+        Calendar arrivalTime = Calendar.getInstance();
+        if (lastFetchSuccessAtMillis != null) {
+            arrivalTime.setTimeInMillis(lastFetchSuccessAtMillis);
+        }
+        arrivalTime.add(Calendar.MINUTE, etaMinutes);
+        arrivalTimeText.setText(getString(R.string.monitor_arrival_time,
+                ArrivalRecordStore.formatTime(ArrivalRecordSchedule.secondsOfDay(arrivalTime))));
 
         locationValueText.setText(locationNo >= 0
                 ? getString(R.string.monitor_location_value, locationNo)

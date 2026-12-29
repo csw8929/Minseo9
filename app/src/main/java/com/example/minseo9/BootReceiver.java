@@ -15,6 +15,7 @@ public class BootReceiver extends BroadcastReceiver {
                 && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
             return;
         }
+        ArrivalRecordSchedule.schedule(context);
         if (BusMonitorService.isMonitoringActive(context)) {
             BusMonitorService.start(context);
         }
