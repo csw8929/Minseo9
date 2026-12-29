@@ -3,6 +3,7 @@
     <color name="accent">#63A6BF</color>
     <color name="accent_tint">#1C6E8C</color>
     <color name="accent_soft">#16333D</color>
+    <color name="arrival_time">#6FCF9F</color>
     <color name="warn">#D9A860</color>
     <color name="warn_soft">#3A2E1B</color>
     <color name="on_warn">#0F1720</color>

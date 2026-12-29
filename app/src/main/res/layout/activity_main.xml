@@ -90,6 +90,19 @@
                             android:textSize="13sp"
                             app:fontFamily="@font/pretendard_bold" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/historyButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:minWidth="48dp"
+                        android:minHeight="48dp"
+                        android:paddingStart="8dp"
+                        android:text="@string/history_open"
+                        android:textColor="@color/accent"
+                        android:textSize="15sp"
+                        app:fontFamily="@font/pretendard_bold" />
                 </LinearLayout>
 
                 <TextView
@@ -171,6 +184,17 @@
                                 android:textSize="28sp"
                                 app:fontFamily="@font/pretendard_bold" />
                         </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/arrivalTimeText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:includeFontPadding="false"
+                            android:textColor="@color/arrival_time"
+                            android:textSize="34sp"
+                            app:fontFamily="@font/pretendard_extrabold"
+                            tools:text="6:07 도착 예정" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
